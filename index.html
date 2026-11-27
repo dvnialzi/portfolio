@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dvniel's Portfolio</title>
+<meta name="description" content="Nur Izsdaniel Haqimi (Dvniel), Computer Science student at UiTM and Digital Solution Intern at Gamut Pro. Websites and the dashboards that run them.">
+<script>
+  // Apply a saved light/dark choice before the page paints
+  (function () {
+    try {
+      var saved = localStorage.getItem("dv-theme");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a split hero (giant name left, tilted browser windows of his real projects right)
+   over a dot grid; project panels with screenshot galleries, real numbers and a build diagram;
+   a working copy of his store search; paired timelines; a terminal to play with; one bold contact block. */
+:root {
+  --bg: #F3F4F7;
+  --surface: #FFFFFF;
+  --ink: #0E1726;
+  --muted: #5A6478;
+  --line: #DDE1E8;
+  --accent: #2D5BFF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(45, 91, 255, 0.10);
+  --sun: #FFC53D;
+  --dot: rgba(14, 23, 38, 0.10);
+  --shadow: 0 1px 2px rgba(14, 23, 38, 0.06), 0 18px 40px -12px rgba(14, 23, 38, 0.22);
+  --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --gutter: clamp(18px, 4.5vw, 56px);
+  /* The terminal stays dark in both themes */
+  --term-bg: #0B1120;
+  --term-bar: #141C2F;
+  --term-ink: #D6DEEE;
+  --term-dim: #7F8BA3;
+  --term-prompt: #FFC53D;
+  --term-link: #8FA9FF;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A0F1C;
+    --surface: #121A2B;
+    --ink: #E8ECF4;
+    --muted: #95A0B5;
+    --line: #232D42;
+    --accent: #7D9BFF;
+    --accent-ink: #0A0F1C;
+    --accent-soft: rgba(125, 155, 255, 0.14);
+    --sun: #FFD166;
+    --dot: rgba(232, 236, 244, 0.08);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 22px 48px -14px rgba(0, 0, 0, 0.7);
+    --term-bg: #060A14;
+    --term-bar: #0F1626;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A0F1C;
+  --surface: #121A2B;
+  --ink: #E8ECF4;
+  --muted: #95A0B5;
+  --line: #232D42;
+  --accent: #7D9BFF;
+  --accent-ink: #0A0F1C;
+  --accent-soft: rgba(125, 155, 255, 0.14);
+  --sun: #FFD166;
+  --dot: rgba(232, 236, 244, 0.08);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 22px 48px -14px rgba(0, 0, 0, 0.7);
+  --term-bg: #060A14;
+  --term-bar: #0F1626;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+::selection { background: var(--accent); color: var(--accent-ink); }
+a { color: inherit; }
+img { max-width: 100%; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid transparent;
+}
+.topbar.scrolled { border-bottom-color: var(--line); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+.mark { font-family: var(--display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.03em; text-decoration: none; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a { font-size: 0.95rem; text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 999px; }
+.nav a:hover { color: var(--ink); background: var(--accent-soft); }
+.theme-toggle {
+  margin-left: 8px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle.is-dark .icon-sun { display: block; }
+.theme-toggle.is-dark .icon-moon { display: none; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  pointer-events: none;
+}
+.hero .wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+  padding-top: clamp(36px, 6vw, 72px);
+  padding-bottom: clamp(56px, 8vw, 104px);
+}
+.hello-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+  flex: none;
+}
+.hello { margin: 0; font-family: var(--display); font-size: 1.3rem; color: var(--muted); }
+.name {
+  margin: 0;
+  font-weight: 800;
+  font-variation-settings: "wdth" 78, "opsz" 96;
+  font-size: clamp(4.6rem, 12vw, 10rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  margin-left: -0.05em;
+}
+.intro {
+  margin: 26px 0 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  max-width: 22ch;
+}
+.sub { margin: 14px 0 0; color: var(--muted); max-width: 46ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+.clock {
+  margin-top: 30px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.clock strong { color: var(--ink); font-family: var(--display); font-weight: 650; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+.dot.on { background: #22A55B; box-shadow: 0 0 0 4px rgba(34, 165, 91, 0.16); }
+
+/* Browser-window frames used for project screenshots */
+.frame {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.frame .bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+.frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+.frame .bar i:nth-child(1) { background: #FF6159; }
+.frame .bar i:nth-child(2) { background: #FFBD2E; }
+.frame .bar i:nth-child(3) { background: #28C941; }
+.frame .url {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.frame img { display: block; width: 100%; height: auto; }
+
+.collage { position: relative; aspect-ratio: 1 / 0.9; display: block; text-decoration: none; }
+.collage::before {
+  content: "";
+  position: absolute;
+  inset: 12% 6% 8% 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--accent-soft), transparent);
+  filter: blur(10px);
+}
+.collage .frame { position: absolute; }
+.collage .f1 { top: 0; left: 0; width: 86%; transform: rotate(-2.5deg); }
+.collage .f2 { right: 0; bottom: 0; width: 76%; transform: rotate(2.5deg); }
+.collage:hover .f1 { transform: rotate(-3.5deg) translateY(-4px); }
+.collage:hover .f2 { transform: rotate(3.5deg) translateY(-4px); }
+.sticker {
+  position: absolute;
+  left: 4%;
+  bottom: 9%;
+  z-index: 2;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--sun);
+  color: #1D1A10;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  transform: rotate(-4deg);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Sections ---------- */
+section { padding: clamp(56px, 8vw, 104px) 0; }
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 32px; margin-bottom: clamp(28px, 4vw, 44px); }
+.section-head h2 { margin: 0; font-size: clamp(2rem, 4.4vw, 3.2rem); font-weight: 750; letter-spacing: -0.035em; line-height: 1; font-variation-settings: "wdth" 85; }
+.section-head p { margin: 0; color: var(--muted); max-width: 46ch; }
+
+/* About */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px 56px; align-items: start; }
+.about-text p { margin: 0 0 1em; max-width: 62ch; }
+.about-text p:first-child { font-size: 1.25rem; line-height: 1.5; }
+.about-text p:last-child { margin-bottom: 0; }
+.profile { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.portrait { display: block; width: 100%; aspect-ratio: 4 / 3.4; object-fit: cover; object-position: center 30%; background: #fff; }
+.facts { margin: 0; padding: 8px 24px; }
+.facts div { display: grid; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.facts div:last-child { border-bottom: 0; }
+.facts dt { font-size: 0.85rem; color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.1rem; line-height: 1.3; }
+
+/* Work */
+#work { background: var(--surface); border-block: 1px solid var(--line); }
+.projects { display: grid; gap: clamp(56px, 8vw, 104px); }
+.project { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 52px; align-items: start; }
+.project.flip .project-media { order: 2; }
+.project-media { min-width: 0; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.year { font-family: var(--display); font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pill { font-size: 0.82rem; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+.project h3 { margin: 0; font-size: clamp(1.6rem, 2.8vw, 2.1rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+.role { margin: 8px 0 16px; color: var(--muted); }
+.project-body > p:not(.role) { margin: 0 0 0.9em; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 18px 0 22px; padding: 0; }
+.tags li { font-size: 0.85rem; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--bg); }
+.project-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Screenshot gallery */
+.gallery .frame { transition: transform .25s ease; }
+.gallery .shot-link { display: block; text-decoration: none; }
+.caption { margin: 12px 2px 0; font-size: 0.92rem; color: var(--muted); min-height: 1.5em; }
+.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.thumb {
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: pointer;
+  text-align: left;
+  color: var(--muted);
+}
+.thumb img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.thumb span { display: block; padding: 5px 8px; font-size: 0.78rem; line-height: 1.3; }
+.thumb:hover { border-color: var(--muted); }
+.thumb[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+
+/* Project numbers */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 20px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.numbers div { padding: 12px 14px; border-left: 1px solid var(--line); }
+.numbers div:first-child { border-left: 0; }
+.numbers strong { display: block; font-family: var(--display); font-weight: 750; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.numbers span { display: block; font-size: 0.8rem; line-height: 1.3; color: var(--muted); }
+
+/* How it's built */
+.how { order: 3; margin-top: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); }
+.how summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 1.1rem;
+}
+.how summary::-webkit-details-marker { display: none; }
+.how summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-3px);
+  flex: none;
+}
+.how[open] summary::after { transform: rotate(-135deg) translateY(-3px); }
+.how summary span { font-family: var(--body); font-weight: 400; font-size: 0.9rem; color: var(--muted); margin-left: auto; margin-right: 6px; }
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr); align-items: stretch; gap: 8px; padding: 4px 20px 20px; }
+.node { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.node.mine { border: 2px solid var(--accent); }
+.node b { display: block; font-family: var(--display); font-weight: 650; font-size: 1rem; line-height: 1.25; margin-bottom: 4px; }
+.node small { display: block; font-size: 0.85rem; line-height: 1.4; color: var(--muted); }
+.node em { display: inline-block; margin-top: 8px; font-style: normal; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
+.arrow { display: grid; place-items: center; color: var(--accent); }
+.arrow svg { width: 24px; height: 24px; }
+
+/* ---------- Search demo ---------- */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 28px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+}
+.search-form { display: flex; gap: 8px; }
+.search-form label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.search-form input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.search-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.try-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 22px; }
+.try-chips button {
+  font-size: 0.85rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.try-chips button:hover { border-color: var(--accent); color: var(--accent); }
+.reading h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 650; }
+.reading dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.reading dt { color: var(--muted); font-size: 0.92rem; }
+.reading dd { margin: 0; font-weight: 600; }
+.sql {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--term-bg);
+  color: var(--term-ink);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sql .kw { color: var(--term-link); }
+.sql-label { margin: 18px 0 0; font-size: 0.85rem; color: var(--muted); }
+.results-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.results-head strong { font-family: var(--display); font-size: 1.15rem; }
+.results-head span { font-size: 0.85rem; color: var(--muted); }
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.shoe { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); }
+.shoe img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+.shoe div { padding: 10px 12px 12px; }
+.shoe b { display: block; font-size: 0.9rem; line-height: 1.25; }
+.shoe small { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
+.shoe small strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.live-run { margin-top: 16px; }
+.empty { padding: 28px; border: 1.5px dashed var(--line); border-radius: 14px; color: var(--muted); text-align: center; }
+
+/* Experience and education */
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; }
+.two-col h2 { margin: 0 0 28px; font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 750; letter-spacing: -0.03em; font-variation-settings: "wdth" 85; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; padding: 0 0 30px 30px; }
+.timeline li::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: -2px; width: 2px; background: var(--line); }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li:last-child::before { display: none; }
+.timeline li::after { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+.timeline li.now::after { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
+.when { font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.what { font-family: var(--display); font-weight: 650; font-size: 1.2rem; line-height: 1.25; margin-top: 2px; }
+.where { color: var(--muted); }
+.timeline p { margin: 6px 0 0; max-width: 52ch; }
+.grade { display: inline-block; margin-top: 8px; font-size: 0.85rem; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); }
+
+/* Skills */
+#skills { padding-top: 0; }
+.skills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.skill-group { padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.skill-group h3 { margin: 0 0 14px; font-size: 1.1rem; font-weight: 650; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.chips li { font-size: 0.9rem; padding: 5px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+
+/* ---------- Design work ---------- */
+#design { background: var(--surface); border-block: 1px solid var(--line); }
+.design-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: -12px 0 32px; }
+.design-stats strong { font-family: var(--display); font-size: 1.7rem; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.design-stats span { color: var(--muted); }
+.design-stats a { color: var(--accent); text-underline-offset: 3px; }
+.design-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; }
+.zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
+}
+.zoom img { display: block; width: 100%; height: auto; }
+.design-card.featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px 36px; align-items: center; }
+.design-card.featured h3 { margin-top: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.02em; line-height: 1.15; }
+.design-card h3 { margin: 16px 0 4px; font-size: 1.3rem; font-weight: 650; letter-spacing: -0.01em; }
+.design-card p { margin: 0; color: var(--muted); max-width: 56ch; }
+.design-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+.design-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.design-meta svg { width: 16px; height: 16px; }
+.design-meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Lightbox for designs */
+.lightbox {
+  width: min(1100px, 94vw);
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+.lightbox::backdrop { background: rgba(5, 8, 15, 0.82); }
+.lightbox img { display: block; width: 100%; height: auto; max-height: 75vh; object-fit: contain; background: #000; }
+.lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; }
+.lb-bar strong { font-family: var(--display); font-size: 1.1rem; }
+.lb-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.lb-close:hover { border-color: var(--accent); color: var(--accent); }
+.lb-close svg { width: 18px; height: 18px; }
+
+/* ---------- Terminal ---------- */
+#terminal { padding-top: 0; }
+.term {
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--term-bg);
+  color: var(--term-ink);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+.term-bar { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; background: var(--term-bar); }
+.term-bar i { width: 11px; height: 11px; border-radius: 50%; }
+.term-bar i:nth-child(1) { background: #FF6159; }
+.term-bar i:nth-child(2) { background: #FFBD2E; }
+.term-bar i:nth-child(3) { background: #28C941; }
+.term-bar span { margin: 0 auto; color: var(--term-dim); font-size: 0.8rem; padding-right: 45px; }
+.term-body { height: 360px; overflow-y: auto; padding: 16px 18px 8px; cursor: text; }
+.term-body p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-body .cmd { margin-top: 10px; }
+.term-body .cmd:first-child { margin-top: 0; }
+.term-body .prompt { color: var(--term-prompt); }
+.term-body .dim { color: var(--term-dim); }
+.term-body a { color: var(--term-link); }
+.term-line { display: flex; align-items: center; gap: 10px; padding: 8px 18px 16px; }
+.term-line .prompt { color: var(--term-prompt); white-space: nowrap; }
+.term-line label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.term-line input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--term-ink);
+  font: inherit;
+  caret-color: var(--term-prompt);
+}
+.term-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.term-chips button {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.term-chips button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Contact ---------- */
+.contact {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  padding: clamp(32px, 6vw, 72px);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.contact::after {
+  content: "";
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 40px solid var(--sun);
+  opacity: 0.9;
+}
+.contact > * { position: relative; z-index: 1; }
+.contact h2 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 750; letter-spacing: -0.035em; line-height: 1.02; max-width: 16ch; font-variation-settings: "wdth" 85; }
+.contact .lead { margin: 14px 0 26px; max-width: 46ch; opacity: 0.9; }
+.mail {
+  display: inline-block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 4.6vw, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border-bottom: 3px solid currentColor;
+}
+.mail:hover { border-bottom-color: var(--sun); }
+.contact-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+.contact .btn { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
+.contact .btn:hover { background: var(--sun); color: #1D1A10; border-color: var(--sun); }
+.contact .btn.ghost { background: transparent; color: var(--accent-ink); border-color: currentColor; }
+.contact .btn.ghost:hover { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
+.copied { margin-top: 12px; min-height: 1.5em; font-size: 0.92rem; }
+
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 32px; padding-bottom: 40px; color: var(--muted); font-size: 0.92rem; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--ink); }
+
+/* ---------- Motion: one entrance for the hero windows ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .collage .f1 { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+  .collage .f2 { animation: rise .8s .12s cubic-bezier(.2, .7, .2, 1) both; }
+  .collage .frame { transition: transform .3s ease; }
+  .gallery .shot-link:hover .frame { transform: translateY(-4px); }
+  .zoom { transition: transform .25s ease; }
+  .zoom:hover { transform: translateY(-4px); }
+  .btn, .nav a, .theme-toggle, .thumb, .try-chips button, .term-chips button, .lb-close { transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+  @keyframes rise { from { translate: 0 22px; } to { translate: 0 0; } }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1060px) {
+  .nav a { padding: 8px 9px; }
+}
+@media (max-width: 1100px) {
+  .skills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 980px) {
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .design-grid { grid-template-columns: minmax(0, 1fr); }
+  .design-card.featured { grid-template-columns: minmax(0, 1fr); }
+  .design-card.featured h3 { margin-top: 16px; }
+  .demo { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .arrow svg { transform: rotate(90deg); }
+}
+@media (max-width: 900px) {
+  .nav a { display: none; }
+}
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .collage { max-width: 560px; }
+  .about-grid, .project, .two-col { grid-template-columns: minmax(0, 1fr); }
+  .project.flip .project-media { order: 0; }
+}
+@media (max-width: 640px) {
+  .skills { grid-template-columns: minmax(0, 1fr); }
+  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numbers div:nth-child(3) { border-left: 0; }
+  .numbers div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collage { width: 92%; margin-inline: auto; }
+  .term-body { height: 320px; }
+  .term-bar span { padding-right: 0; }
+  .contact::after { width: 180px; height: 180px; border-width: 28px; right: -70px; top: -70px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="mark" href="#top">Dvniel</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+      <a href="#try">Try it</a>
+      <a href="#design">Design</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <div class="hello-row">
+          <img class="avatar" src="assets/me.jpg" width="64" height="64" alt="">
+          <p class="hello">Hi, I'm</p>
+        </div>
+        <h1 class="name">Dvniel</h1>
+        <p class="intro">I build websites and the dashboards that run them.</p>
+        <p class="sub">Nur Izsdaniel Haqimi bin Izeedin. Computer Science student at UiTM and Digital Solution Intern at Gamut Pro, Johor Bahru.</p>
+        <div class="actions">
+          <a class="btn" href="#work">See my work</a>
+          <a class="btn ghost" href="#try">Try my store search</a>
+        </div>
+        <div class="clock" aria-live="polite">
+          <span class="dot" id="kl-dot"></span>
+          <span><strong id="kl-time">--:--</strong> in Johor Bahru (GMT+8)</span>
+          <span id="kl-status">Checking local time</span>
+        </div>
+      </div>
+
+      <a class="collage" href="#work" aria-label="Jump to my projects">
+        <figure class="frame f1">
+          <div class="bar"><i></i><i></i><i></i><span class="url">dvnialzi.github.io/Final_Year/moments.html</span></div>
+          <img src="assets/amitabha-moments.jpg" width="960" height="600" alt="Moments page of the Amitabha Children Home website">
+        </figure>
+        <figure class="frame f2">
+          <div class="bar"><i></i><i></i><i></i><span class="url">a4s.site.je/men.php</span></div>
+          <img src="assets/a4s-men.jpg" width="960" height="600" alt="Men's footwear page of the A4S online store">
+        </figure>
+        <span class="sticker">2 projects, both live</span>
+      </a>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head"><h2>About me</h2></div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>I'm a Computer Science diploma student at Universiti Teknologi MARA (UiTM), Segamat campus, doing my industrial training as a Digital Solution Intern at Gamut Pro in Johor Bahru.</p>
+          <p>The internship is where I put what I've studied to work on real projects, like the Children Home website below. Alongside my studies I've taken on leadership roles: on my residential college committee at UiTM as Multimedia and Publicity Exco and then Vice Secretary, and on the Student Leader Board and as a Resource Centre Prefect at SMK Sultan Ismail. Those roles taught me teamwork, clear communication and how to keep a programme on track.</p>
+          <p>Next, I want to go further in software development and artificial intelligence, and work on technology projects that are useful to businesses and communities.</p>
+        </div>
+        <div class="profile">
+          <img class="portrait" src="assets/me.jpg" width="400" height="400" alt="Portrait of Nur Izsdaniel Haqimi in a dark suit and red tie">
+          <dl class="facts">
+          <div><dt>Based in</dt><dd>Johor Bahru, Malaysia</dd></div>
+          <div><dt>Studying</dt><dd>Diploma in Computer Science, UiTM</dd></div>
+          <div><dt>Interning at</dt><dd>Gamut Pro, as Digital Solution Intern</dd></div>
+          <div><dt>Graduating</dt><dd>February 2027</dd></div>
+          <div><dt>Speaks</dt><dd>Malay and English</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Selected work</h2>
+        <p>Two live projects, each with a public site and a dashboard behind it. Pick a thumbnail to see more screens.</p>
+      </div>
+
+      <div class="projects">
+
+        <!-- Amitabha -->
+        <article class="project">
+          <div class="project-media gallery" data-gallery>
+            <a class="shot-link" href="https://dvnialzi.github.io/Final_Year/" aria-label="Open the live Children Home website">
+              <figure class="frame">
+                <div class="bar"><i></i><i></i><i></i><span class="url" data-url>dvnialzi.github.io/Final_Year/</span></div>
+                <img data-main src="assets/gallery/am-home.jpg" width="1200" height="750" alt="Homepage of the Children Home website">
+              </figure>
+            </a>
+            <p class="caption" data-caption>The homepage, with donate, volunteer and WhatsApp buttons.</p>
+            <div class="thumbs" role="group" aria-label="Children Home screens">
+              <button class="thumb" type="button" aria-pressed="true" data-src="assets/gallery/am-home.jpg" data-url="dvnialzi.github.io/Final_Year/" data-alt="Homepage of the Children Home website" data-caption="The homepage, with donate, volunteer and WhatsApp buttons."><img src="assets/gallery/am-home.jpg" alt=""><span>Home</span></button>
+              <button class="thumb" type="button" aria-pressed="false" data-src="assets/gallery/am-stories.jpg" data-url="dvnialzi.github.io/Final_Year/stories.html" data-alt="Stories page with the heading Behind every child is a story of hope" data-caption="Stories, where names and details are always changed to protect each child."><img src="assets/gallery/am-stories.jpg" alt=""><span>Stories</span></button>
+              <button class="thumb" type="button" aria-pressed="false" data-src="assets/gallery/am-moments.jpg" data-url="dvnialzi.github.io/Final_Year/moments.html" data-alt="Moments page with photos from life at the home" data-caption="Moments, a photo feed of everyday life at the home."><img src="assets/gallery/am-moments.jpg" alt=""><span>Moments</span></button>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="meta"><span class="year">2026</span><span class="pill">Final year project</span></div>
+            <h3>Amitabha Foundation Children Home website</h3>
+            <p class="role">Built during my internship at Gamut Pro for Amitabha Foundation, Johor Bahru</p>
+            <p>A bilingual website, in English and 中文, for a children's home in Johor Bahru that has cared for orphaned and underprivileged children since 2010. Its seven pages cover the home's care, the children's stories, photo moments, a blog, FAQs and ways to donate, volunteer or message the team on WhatsApp.</p>
+            <p>Behind it is a staff dashboard built on Supabase. Staff sign in to publish blog posts in both languages, run fundraising campaigns that show live progress on the homepage, and track page views, Donate clicks and WhatsApp chats. Every change to a campaign's total is recorded in a log that can't be edited.</p>
+            <div class="numbers">
+              <div><strong>7</strong><span>public pages</span></div>
+              <div><strong>2</strong><span>languages</span></div>
+              <div><strong>6</strong><span>database tables</span></div>
+              <div><strong>5</strong><span>weeks, first to last commit</span></div>
+            </div>
+            <ul class="tags" aria-label="Built with">
+              <li>HTML</li><li>CSS</li><li>JavaScript</li><li>Supabase</li><li>PostgreSQL</li><li>Row-level security</li><li>GitHub Pages</li>
+            </ul>
+            <div class="project-links">
+              <a class="btn" href="https://dvnialzi.github.io/Final_Year/">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                Visit live site
+              </a>
+              <a class="btn ghost" href="https://github.com/dvnialzi/Final_Year"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg> Code on GitHub</a>
+            </div>
+          </div>
+          <details class="how" style="grid-column: 1 / -1;">
+            <summary>How it's built<span>Show diagram</span></summary>
+            <div class="flow">
+              <div class="node"><b>Visitors</b><small>Read stories, follow campaigns and tap Donate or WhatsApp, in English or 中文.</small></div>
+              <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+              <div class="node"><b>Website on GitHub Pages</b><small>Seven pages in HTML, CSS and JavaScript. Counts page views and button clicks.</small></div>
+              <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M16 5l4 4-4 4M20 15H4M8 11l-4 4 4 4"/></svg></div>
+              <div class="node"><b>Supabase</b><small>PostgreSQL tables for posts, campaigns and visits, email sign-in, photo storage, and row-level security so only staff can change content.</small></div>
+              <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M16 5l4 4-4 4M20 15H4M8 11l-4 4 4 4"/></svg></div>
+              <div class="node"><b>Staff dashboard</b><small>Write blog posts in both languages, update campaign totals and see visitor numbers. Every total change is logged.</small></div>
+            </div>
+          </details>
+        </article>
+
+        <!-- A4S -->
+        <article class="project flip">
+          <div class="project-media gallery" data-gallery>
+            <a class="shot-link" href="https://a4s.site.je/" aria-label="Open the live A4S store">
+              <figure class="frame">
+                <div class="bar"><i></i><i></i><i></i><span class="url" data-url>a4s.site.je/ai_recommender.php</span></div>
+                <img data-main src="assets/gallery/a4s-search.jpg" width="1200" height="750" alt="A4S search results for men shoes under RM250">
+              </figure>
+            </a>
+            <p class="caption" data-caption>The plain-English search. You can try it yourself further down this page.</p>
+            <div class="thumbs" role="group" aria-label="A4S screens">
+              <button class="thumb" type="button" aria-pressed="true" data-src="assets/gallery/a4s-search.jpg" data-url="a4s.site.je/ai_recommender.php" data-alt="A4S search results for men shoes under RM250" data-caption="The plain-English search. You can try it yourself further down this page."><img src="assets/gallery/a4s-search.jpg" alt=""><span>Search</span></button>
+              <button class="thumb" type="button" aria-pressed="false" data-src="assets/gallery/a4s-admin-dashboard.jpg" data-url="a4s.site.je/admin/index.php" data-alt="A4S admin dashboard showing sales, orders, top sellers, stock alerts and recent sales" data-caption="The admin dashboard I built: sales, orders, top sellers, stock alerts and recent sales."><img src="assets/gallery/a4s-admin-dashboard.jpg" alt=""><span>Admin dashboard</span></button>
+              <button class="thumb" type="button" aria-pressed="false" data-src="assets/gallery/a4s-admin-inventory.jpg" data-url="a4s.site.je/admin/admin_products.php" data-alt="A4S admin inventory listing eight shoes with category, stock and price" data-caption="Inventory, where admins add, edit and remove shoes and see stock at a glance."><img src="assets/gallery/a4s-admin-inventory.jpg" alt=""><span>Inventory</span></button>
+              <button class="thumb" type="button" aria-pressed="false" data-src="assets/gallery/a4s-home.jpg" data-url="a4s.site.je/" data-alt="A4S store homepage with the headline Tomorrow is yours" data-caption="The storefront homepage."><img src="assets/gallery/a4s-home.jpg" alt=""><span>Storefront</span></button>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="meta"><span class="year">2025</span><span class="pill">University group project</span></div>
+            <h3>A4S Footwear online store</h3>
+            <p class="role">I built the admin dashboard and the store's working features</p>
+            <p>An online shoe store in PHP and MySQL, stocked with sneakers from the Malaysian brand SNIIKA. Shoppers browse the men's and women's ranges, choose a size and colour with live stock levels, apply coupons in the cart, check out to a saved address, print or save a PDF receipt, and request refunds from their order history.</p>
+            <p>My part was the admin dashboard and the code that makes the store work. The dashboard manages products, sizes and colour variants, stock, orders, coupons, refunds, customer messages and store settings. The search understands plain English: type "men shoes under RM250" and it picks out the price limit and the category, drops filler words, and matches the rest against product names, descriptions and tags.</p>
+            <div class="numbers">
+              <div><strong>8</strong><span>shoes in the catalogue</span></div>
+              <div><strong>13</strong><span>database tables</span></div>
+              <div><strong>9</strong><span>admin sections</span></div>
+              <div><strong>2</strong><span>sign-in roles</span></div>
+            </div>
+            <ul class="tags" aria-label="Built with">
+              <li>PHP</li><li>MySQL</li><li>JavaScript</li><li>jQuery</li><li>AJAX</li><li>Bootstrap</li>
+            </ul>
+            <div class="project-links">
+              <a class="btn" href="https://a4s.site.je/">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                Visit live site
+              </a>
+              <a class="btn ghost" href="#try">Try the search</a>
+              <a class="btn ghost" href="https://github.com/dvnialzi/A4s"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg> Code on GitHub</a>
+            </div>
+          </div>
+          <details class="how" style="grid-column: 1 / -1;">
+            <summary>How it's built<span>Show diagram</span></summary>
+            <div class="flow">
+              <div class="node"><b>Shoppers</b><small>Browse, search, pick sizes and colours, check out, and ask for refunds.</small></div>
+              <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 6l6 6-6 6"/></svg></div>
+              <div class="node"><b>PHP store pages</b><small>Catalogue, live search, cart with coupons, checkout, receipts and order history.</small></div>
+              <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M16 5l4 4-4 4M20 15H4M8 11l-4 4 4 4"/></svg></div>
+              <div class="node"><b>MySQL database</b><small>13 tables, including products, sizes, colour variants, orders, coupons, refunds and messages.</small></div>
+              <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M16 5l4 4-4 4M20 15H4M8 11l-4 4 4 4"/></svg></div>
+              <div class="node mine"><b>PHP admin dashboard</b><small>Nine sections for sales, inventory, variants, orders, coupons, inquiries, refunds, settings and admin accounts.</small><em>My part</em></div>
+            </div>
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Try the A4S search</h2>
+        <p>This runs the same rules as my PHP code, in your browser, on the store's 8 shoes. Type the way you'd talk, then compare it with the live store.</p>
+      </div>
+      <div class="demo">
+        <div>
+          <form class="search-form" id="search-form">
+            <label for="search-input">Search the A4S store</label>
+            <input id="search-input" type="search" autocomplete="off" value="men shoes under RM250" placeholder='Try "women shoes under RM260"'>
+            <button class="btn" type="submit">Search</button>
+          </form>
+          <div class="try-chips" aria-label="Example searches">
+            <button type="button">men shoes under RM250</button>
+            <button type="button">women below 260</button>
+            <button type="button">batik</button>
+            <button type="button">kasut hero</button>
+            <button type="button">cheaper than 200</button>
+            <button type="button">i want merdeka shoes</button>
+          </div>
+          <div class="reading" aria-live="polite">
+            <h3>How the search read it</h3>
+            <dl>
+              <dt>Price limit</dt><dd id="r-price">RM250</dd>
+              <dt>Category</dt><dd id="r-cat">Men</dd>
+              <dt>Keywords</dt><dd id="r-kw">None</dd>
+            </dl>
+            <p class="sql-label">The SQL query it builds</p>
+            <pre class="sql" id="r-sql"></pre>
+          </div>
+        </div>
+        <div>
+          <div class="results-head"><strong id="r-count">3 shoes found</strong><span>Newest first, like the store</span></div>
+          <ul class="results" id="results"></ul>
+          <a class="btn ghost live-run" id="live-run" href="https://a4s.site.je/ai_recommender.php?ai_query=men%20shoes%20under%20RM250">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+            Run this search on the live store
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="design">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Design and publicity</h2>
+        <p>Posts from my time as Multimedia and Publicity Exco for JPKA, my residential college committee at UiTM Segamat. Each one is three Instagram posts that join into one picture on the profile grid.</p>
+      </div>
+      <div class="design-stats">
+        <strong>81,988</strong><span>views across the 21 posts below</span>
+        <a href="https://www.instagram.com/jpkauitmj">See the committee's Instagram</a>
+      </div>
+      <div class="design-grid">
+        <article class="design-card featured">
+          <button class="zoom" type="button" data-full="assets/design/maskka.jpg" data-title="MASKKA: Malam Suai Kenal Kolej Kediaman A" aria-label="Open a larger view of MASKKA: Malam Suai Kenal Kolej Kediaman A">
+            <img src="assets/design/maskka.jpg" width="970" height="357" alt="MASKKA poster: Malam Suai Kenal Kolej Kediaman A in a cracked red title on black, with black-and-white portraits of students on both sides, at Dewan Sri Peria on 21 October 2025, 8 to 11 pm">
+          </button>
+          <div class="design-text">
+            <h3>MASKKA: Malam Suai Kenal Kolej Kediaman A</h3>
+            <p>The poster for the college's welcome night at Dewan Sri Peria, in dark red with a cracked title and black-and-white portraits on both sides. It's the most viewed design here.</p>
+            <div class="design-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>21 October 2025</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>23,714</b> views</span></div>
+          </div>
+        </article>
+        <article class="design-card">
+          <button class="zoom" type="button" data-full="assets/design/forum-agama-kerjaya.jpg" data-title="Forum Agama & Kerjaya" aria-label="Open a larger view of Forum Agama & Kerjaya">
+            <img src="assets/design/forum-agama-kerjaya.jpg" width="970" height="362" alt="Forum Agama dan Kerjaya poster in cream and gold with hanging lanterns, 17 December 2025, 8.30 to 10.30 pm at Masjid As Syakirin, with the speaker on the right">
+          </button>
+          <div class="design-text">
+            <h3>Forum Agama & Kerjaya</h3>
+            <p>A poster for a forum on balancing religion and career, held at Masjid As Syakirin, with the district kadi of Segamat as the speaker.</p>
+            <div class="design-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>17 December 2025</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>4,812</b> views</span></div>
+          </div>
+        </article>
+        <article class="design-card">
+          <button class="zoom" type="button" data-full="assets/design/cinta-atau-pointer.jpg" data-title="Cinta atau Pointer" aria-label="Open a larger view of Cinta atau Pointer">
+            <img src="assets/design/cinta-atau-pointer.jpg" width="970" height="358" alt="Cinta atau Pointer poster on black marble with a script title and gold lettering, 14 December 2025, 12 to 3.30 pm at Dewan Sri Temenggong, UiTM Segamat, with the invited speaker on the right">
+          </button>
+          <div class="design-text">
+            <h3>Cinta atau Pointer</h3>
+            <p>A poster for a talk on love versus grades (pointer is student slang for GPA) at Dewan Sri Temenggong, UiTM Segamat, with an invited speaker.</p>
+            <div class="design-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>14 December 2025</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>5,770</b> views</span></div>
+          </div>
+        </article>
+        <article class="design-card">
+          <button class="zoom" type="button" data-full="assets/design/funrun.jpg" data-title="Fun Run Zero Limit x AADK" aria-label="Open a larger view of Fun Run Zero Limit x AADK">
+            <img src="assets/design/funrun.jpg" width="980" height="326" alt="Fun Run Zero Limit x AADK poster: 3 km, Sunday 15 June 2025 at Pusat Islam UiTM Segamat, with a route map and cash prizes of RM100, RM75 and RM50">
+          </button>
+          <div class="design-text">
+            <h3>Fun Run Zero Limit x AADK</h3>
+            <p>A poster for a 3 km fun run at UiTM Segamat, with the route map, e-merit and certificates, and cash prizes for the top three.</p>
+            <div class="design-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>15 June 2025</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>15,019</b> views</span></div>
+          </div>
+        </article>
+        <article class="design-card">
+          <button class="zoom" type="button" data-full="assets/design/rumah-terbuka.jpg" data-title="Rumah Terbuka KKA" aria-label="Open a larger view of Rumah Terbuka KKA">
+            <img src="assets/design/rumah-terbuka.jpg" width="980" height="383" alt="Rumah Terbuka KKA invitation in gold and cream with lanterns, ketupat and a mosque skyline, dated 19 April 2025, 8pm to 11pm at Dataran PTDI 1">
+          </button>
+          <div class="design-text">
+            <h3>Rumah Terbuka KKA</h3>
+            <p>The invitation to the college's Hari Raya open house, in gold and cream with lanterns, ketupat and a mosque skyline.</p>
+            <div class="design-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>19 April 2025</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>14,504</b> views</span></div>
+          </div>
+        </article>
+        <article class="design-card">
+          <button class="zoom" type="button" data-full="assets/design/rumah-pelaporan.jpg" data-title="Rumah Terbuka KKA: Pelaporan" aria-label="Open a larger view of Rumah Terbuka KKA: Pelaporan">
+            <img src="assets/design/rumah-pelaporan.jpg" width="980" height="380" alt="Rumah Terbuka KKA Pelaporan cover between two decorative gold side panels">
+          </button>
+          <div class="design-text">
+            <h3>Rumah Terbuka KKA: Pelaporan</h3>
+            <p>The cover for the open house event report video, set between two matching side panels so the grid stays one picture.</p>
+            <div class="design-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>April 2025</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>9,968</b> views</span></div>
+          </div>
+        </article>
+        <article class="design-card">
+          <button class="zoom" type="button" data-full="assets/design/biro-multimedia.jpg" data-title="Biro Multimedia dan Publisiti" aria-label="Open a larger view of Biro Multimedia dan Publisiti">
+            <img src="assets/design/biro-multimedia.jpg" width="970" height="322" alt="Biro Multimedia dan Publisiti introduction post showing the two Multimedia and Publicity Excos, Nur Izsdaniel Haqimi bin Izeedin on the left and Muhammad Amir Hakim bin Borhan on the right">
+          </button>
+          <div class="design-text">
+            <h3>Biro Multimedia dan Publisiti</h3>
+            <p>Part of a series that introduced the 2025/26 committee one bureau at a time. This one is my own bureau; I'm on the left.</p>
+            <div class="design-meta"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>2025/26 session</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>8,201</b> views</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap two-col">
+      <div>
+        <h2>Experience</h2>
+        <ol class="timeline">
+          <li class="now">
+            <div class="when">Sep 2026 – now</div>
+            <div class="what">Digital Solution Intern</div>
+            <div class="where">Gamut Pro, Johor Bahru</div>
+            <p>Industrial training. Built the Amitabha Foundation Children Home website and its staff dashboard as my final year project.</p>
+          </li>
+          <li>
+            <div class="when">Mar 2025 – Sep 2026</div>
+            <div class="what">Multimedia and Publicity Exco, then Vice Secretary</div>
+            <div class="where">Residential College Committee (JPKA), UiTM Segamat</div>
+            <p>Handled multimedia and publicity for a year, then served as Vice Secretary for a semester before my industrial training.</p>
+          </li>
+          <li>
+            <div class="when">Jan 2021 – Dec 2023</div>
+            <div class="what">Student Leader Board</div>
+            <div class="where">SMK Sultan Ismail, Johor Bahru</div>
+            <p>Also served as a Resource Centre Prefect (Pengawas Pusat Sumber).</p>
+          </li>
+        </ol>
+      </div>
+      <div>
+        <h2>Education</h2>
+        <ol class="timeline">
+          <li class="now">
+            <div class="when">Sep 2024 – Feb 2027</div>
+            <div class="what">Diploma in Computer Science</div>
+            <div class="where">Universiti Teknologi MARA (UiTM), Segamat</div>
+            <span class="grade">CGPA 3.10</span>
+          </li>
+          <li>
+            <div class="when">Jan 2019 – Dec 2023</div>
+            <div class="what">Sijil Pelajaran Malaysia (SPM)</div>
+            <div class="where">SMK Sultan Ismail, Johor Bahru</div>
+            <span class="grade">6A 3B</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <div class="section-head"><h2>Skills</h2></div>
+      <div class="skills">
+        <div class="skill-group">
+          <h3>Programming</h3>
+          <ul class="chips"><li>PHP</li><li>Java</li><li>C++</li><li>SQL</li><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        </div>
+        <div class="skill-group">
+          <h3>Tools and platforms</h3>
+          <ul class="chips"><li>MySQL</li><li>phpMyAdmin</li><li>Supabase</li><li>Linux</li><li>Git and GitHub</li><li>XAMPP</li></ul>
+        </div>
+        <div class="skill-group">
+          <h3>Technical</h3>
+          <ul class="chips"><li>Web development</li><li>Databases</li><li>Technical support</li><li>Network cabling</li><li>Problem solving</li><li>Graphic design</li></ul>
+        </div>
+        <div class="skill-group">
+          <h3>Working with people</h3>
+          <ul class="chips"><li>Leadership</li><li>Teamwork</li><li>Public speaking</li><li>Communication</li></ul>
+        </div>
+        <div class="skill-group">
+          <h3>Languages</h3>
+          <ul class="chips"><li>Malay</li><li>English</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terminal">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Ask my terminal</h2>
+        <p>Type <code>help</code> to see what it knows, or tap a command below.</p>
+      </div>
+      <div class="term" id="term">
+        <div class="term-bar"><i></i><i></i><i></i><span>dvniel@johor-bahru: ~</span></div>
+        <div class="term-body" id="term-out" role="log" aria-live="polite"></div>
+        <form class="term-line" id="term-form">
+          <span class="prompt" aria-hidden="true">dvniel@jb:~$</span>
+          <label for="term-input">Terminal command</label>
+          <input id="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command">
+        </form>
+      </div>
+      <div class="term-chips" aria-label="Commands to try">
+        <button type="button">help</button>
+        <button type="button">whoami</button>
+        <button type="button">projects</button>
+        <button type="button">skills</button>
+        <button type="button">now</button>
+        <button type="button">contact</button>
+        <button type="button">theme</button>
+        <button type="button">sudo hire-me</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding-top: 0;">
+    <div class="wrap">
+      <div class="contact">
+        <h2>Have a role or a project in mind?</h2>
+        <p class="lead">Send me an email, or find me on LinkedIn, GitHub and Instagram.</p>
+        <a class="mail" id="email-text" href="mailto:hizsdaniel@gmail.com">hizsdaniel@gmail.com</a>
+        <div class="contact-row">
+          <button class="btn" type="button" id="copy-email">Copy email</button>
+          <a class="btn ghost" href="https://www.linkedin.com/in/nur-izsdaniel-haqimi-bin-izeedin-ab2014419/">LinkedIn</a>
+          <a class="btn ghost" href="https://github.com/dvnialzi">GitHub</a>
+          <a class="btn ghost" href="https://www.instagram.com/dvnialzi">Instagram</a>
+        </div>
+        <div class="copied" id="copy-msg" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
+  <img id="lb-img" alt="">
+  <div class="lb-bar">
+    <strong id="lb-title"></strong>
+    <button class="lb-close" id="lb-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Nur Izsdaniel Haqimi bin Izeedin</span>
+    <span>Based in Johor Bahru, Malaysia. <a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  /* ---- Light / dark switch ---- */
+  var toggle = document.getElementById("theme-toggle");
+  var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function currentTheme() {
+    var set = root.getAttribute("data-theme");
+    if (set === "light" || set === "dark") return set;
+    return media && media.matches ? "dark" : "light";
+  }
+  function syncToggle() {
+    var dark = currentTheme() === "dark";
+    toggle.classList.toggle("is-dark", dark);
+    toggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    toggle.title = dark ? "Light mode" : "Dark mode";
+  }
+  function switchTheme() {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("dv-theme", next); } catch (e) {}
+    syncToggle();
+    return next;
+  }
+  toggle.addEventListener("click", switchTheme);
+  if (media && media.addEventListener) media.addEventListener("change", syncToggle);
+  if (window.MutationObserver) new MutationObserver(syncToggle).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  syncToggle();
+
+  /* ---- Top bar border once scrolled ---- */
+  var bar = document.getElementById("topbar");
+  function onScroll() { bar.classList.toggle("scrolled", window.scrollY > 8); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---- Johor Bahru clock (Malaysia is UTC+8 all year) ---- */
+  var TZ = "Asia/Kuala_Lumpur";
+  function jbNow() {
+    var now = new Date(), time, hour, day;
+    try {
+      time = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+      hour = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(now), 10);
+      day = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(now);
+    } catch (e) {
+      var my = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+      hour = my.getHours();
+      time = String(hour).padStart(2, "0") + ":" + String(my.getMinutes()).padStart(2, "0");
+      day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][my.getDay()];
+    }
+    var weekend = day === "Sat" || day === "Sun";
+    var working = !weekend && hour >= 9 && hour < 18;
+    var diff = 8 + now.getTimezoneOffset() / 60;
+    var rel = diff === 0 ? "same time as you"
+      : Math.abs(diff) + (Math.abs(diff) === 1 ? " hour " : " hours ") + (diff > 0 ? "ahead of you" : "behind you");
+    return { time: time, day: day, working: working, weekend: weekend, rel: rel };
+  }
+  var timeEl = document.getElementById("kl-time");
+  var dotEl = document.getElementById("kl-dot");
+  var statusEl = document.getElementById("kl-status");
+  function tick() {
+    var t = jbNow();
+    timeEl.textContent = t.time;
+    dotEl.classList.toggle("on", t.working);
+    statusEl.textContent = (t.working ? "Working hours" : t.weekend ? "Weekend" : "After hours") + ", " + t.rel;
+  }
+  tick();
+  setInterval(tick, 20000);
+
+  /* ---- Screenshot galleries ---- */
+  document.querySelectorAll("[data-gallery]").forEach(function (g) {
+    var main = g.querySelector("[data-main]");
+    var url = g.querySelector("[data-url]");
+    var cap = g.querySelector("[data-caption]");
+    var thumbs = g.querySelectorAll(".thumb");
+    thumbs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        main.src = t.dataset.src;
+        main.alt = t.dataset.alt;
+        url.textContent = t.dataset.url;
+        cap.textContent = t.dataset.caption;
+        thumbs.forEach(function (o) { o.setAttribute("aria-pressed", o === t ? "true" : "false"); });
+      });
+    });
+  });
+  document.querySelectorAll(".how").forEach(function (d) {
+    var label = d.querySelector("summary span");
+    d.addEventListener("toggle", function () { label.textContent = d.open ? "Hide diagram" : "Show diagram"; });
+  });
+
+  /* ---- A4S search: a JavaScript port of ai_recommender.php ---- */
+  var PRODUCTS = [{"id": 64, "name": "SNIIKA x ATAS ANGIN", "price": 249.0, "category": "Men", "img": "assets/shoes/64.jpg", "words": "13 2 3d 600 akan angin atas autentik awal bahagian berbeza dapat design di dibelakang dilancarkan extra getah hitam iaitu ini jahitan kad kali kami kanvas kasut ke kolaborasi kontra kuning label lace lagi material menambahkan mengenakan menggunakan pasang pembeli printing putih sniika sudah suede terbaru tulisan untuk upper worldwide yang"}, {"id": 63, "name": "SNIIKA x NARATU", "price": 269.0, "category": "Women", "img": "assets/shoes/63.jpg", "words": "1998 atas atau bahasa band berat bergabung dalam dan dengan di diasaskan dikenali dipakai direka ditulis edisi epik gabungan gig hardcore house ini jiwa kanvas kasut ke kenal keselesaan ketahanan khas kolaborasi kuala lagu legenda lepak lirik lumpur makna malaysia material melayu membakar membawa menggunakan mereka metal muzik naratu open pada peminat penuh raya rekaan santai satu sekarang semangat sempena sepenuhnya sesi sesuai setia siapa sniika streetwear suede tahun tak tempatan terus untuk yang"}, {"id": 62, "name": "SNIIKA x KELUANG MAN", "price": 129.0, "category": "Men", "img": "assets/shoes/62.jpg", "words": "000 2 50 60 akan apa atas autentik banyak beli breathable buat cuma dan dapat dengan direka dua edisi eksklusif extra gempaks harian hero ini kad kami kasut kau keluang keselesaan khas kolaborasi koleksi komik kotak lace lagenda lagi lasak leather lewat majalah malaysia man material menerima mesh mungkin orang order pakai pasang pembeli penghantaran penghormatan percuma permintaan pertama pu rasmi ready red restock sahaja sarankan satu sebab sedikit selimut set simpan sniika stiker stock tahan tapi terawal terlalu tiada turut untuk x yang"}, {"id": 61, "name": "SNIIKA x SOG", "price": 259.0, "category": "Women", "img": "assets/shoes/61.jpg", "words": "2014 akan album atas autentik bahagian bahtera baldu beberapa belakang bercorak berkarakter berkualiti bersama berwarna canvas cetakan dalam dan daripada dengan di didatangkan dihasilkan diilhamkan dikeluarkan direka diterbitkan edisi eksklusif elemen emas esoji hitam iaitu ikonik ini insole jahitan jumlah kad kanan kasut khas kolaborasi koleksi kotak kumpulan label lengkap logo luar material memaparkan memberikan menampilkan menerima menggunakan menonjol minimalis namun ombak pada pasang permintaan premium rasmi rekaan s selimut semula sentuhan serta set setiap sisi sniika sog stiker sulaman tahun tema terdapat terhad tertera tidak tinggi tumit turut visual yang zigzag"}, {"id": 60, "name": "SNIIKA x ARIF RAFHAN", "price": 229.0, "category": "Women", "img": "assets/shoes/60.jpg", "words": "adalah akan arif bagi batik bawagan begitu beliau berkolaborasi berkonsep bersama bertemakan biarkan book canvas dan dapatkan desain di dia digunakan disiarkan dunia elegan gajah habis hargailah hasil hilang iaitu ini itu jangan juga kalau kali kan kasut keluaran kembali kerana klasik koleksi kulit lagi lebih lukisan malaysia malaysian marvel material melayu melukis menampakkan modern mural nama of oleh pelukis pernah pertama pihak rafhan record restock saja sangat sebelum segera sendiri sila suede tercatat terdapat terhad terkenal terpanjang tidak tradisi venom wayang yang"}, {"id": 59, "name": "SNIIKA x ACAB", "price": 269.0, "category": "Men", "img": "assets/shoes/59.jpg", "words": "1 2 25 3 a acab ada adalah ajar akan b bagi bahagian bangun belakang bernilai berpegang bersama budaya c cakap card class dalam dengan di dpt erti faham free full g4n4s ganas h4r4m harus hidup ini insole jalananlah kalau kasut katanya kau keluaran khas kolaborasi kopi label lidah limited lirik logo lupa malaysia material menggunakan mereka ni pada padahal padi pandang patut pembeli pengalaman premium pride prinsip print printed puja r4c1st rebellion restock rm35 samseng sangat sebelah selalu serong sesat set setia simbol sisi skinhead sniika sticker suede sulam tak tapi terawal thanks trend unity working x yang"}, {"id": 58, "name": "SNIIKA MERDEKA 68", "price": 168.0, "category": "Men", "img": "assets/shoes/58.jpg", "words": "6 63 68 adalah air bagi baru bersejarah bertuah berwarna biasanya cinta coklat dengan design dikeluarkan diraikan edisi elemen gold hari ia ini kali kami ke keluarkan kenapa leather letak material melambangkan melayu menggunakan merdeka ni pada perlu pertama premium rasa rm168 rm269 sahaja sangat sebab sempena sniika songket special suede sulaman synthetic tahun tanah tapi terbaru warna yang"}, {"id": 57, "name": "MARJINAL x SNIIKA", "price": 279.0, "category": "Men", "img": "assets/shoes/57.jpg", "words": "adalah anak atas back bahagian bantuan batik bebas belakang berdiri bermagnet bertulis berulang bila bina black bonus bosan box buckle budak bukan card cinta collector corak dalam dan dari datang dengan depan design detail di dicipta dihadirkan dipakai do dua dunia eksklusif extra front full gabungan gaya getah gila grade halus hanya hanyalah heel hitam ia ini inner it item jakarta jalan jalanan jiwa juga kaki kasut keras kita kota kotak kuala kukuh label lace lahir lahirlah leather lebih lining lumpur maknanya manifestasi marah marjinal masa material mati melangkah menjadikan menyatu merah mereka mewah misteri muda nyawa on packaging pada padam pandang pasangan peduli pembungkus penuh pernah premium pu punk s sebab sebagai secara sekadar semangat sendiri sentuhan seolah sepi sesiapa set setiap siapa simbol simple sneakers sniika sticker suara synthetic tahan takkan tali tambahan tanpa tapi tekstur tentukan tetap thank tiada tidak tolong tongue tukar tulisan tunggu ukiran ulang untuk walau warna x yang you yourself"}];
+  var STOPWORDS = ["a", "an", "the", "that", "is", "for", "to", "with", "shoe", "shoes", "i", "want", "looking", "good", "need", "some", "any", "my", "size", "and", "in", "of", "on", "really", "can", "you", "find"];
+
+  function parseQuery(raw) {
+    var clean = String(raw || "").trim().toLowerCase();
+    var maxPrice = 999999, category = "", keywords = [];
+    // A. Price: "under 150", "below rm200", "cheaper than 200", "rm250"
+    var m = clean.match(/(?:under|below|less|cheaper|rm|<|max)\s*(?:than\s*)?(?:rm)?\s*(\d+(?:\.\d+)?)/i);
+    if (m) { maxPrice = parseFloat(m[1]); clean = clean.split(m[0]).join(""); }
+    // B. Category
+    if (/\b(women|womens|female|girls)\b/i.test(clean)) {
+      category = "Women"; clean = clean.replace(/\b(women|womens|female|girls)\b/gi, "");
+    } else if (/\b(men|mens|male|boys)\b/i.test(clean)) {
+      category = "Men"; clean = clean.replace(/\b(men|mens|male|boys)\b/gi, "");
+    }
+    // C. Drop filler words and numbers
+    clean.replace(/[^a-z0-9\s]/gi, "").split(/[\s,.]+/).forEach(function (w) {
+      if (w && STOPWORDS.indexOf(w) === -1 && !/^\d+(\.\d+)?$/.test(w)) keywords.push(w);
+    });
+    return { maxPrice: maxPrice, category: category, keywords: keywords };
+  }
+
+  function buildSql(q) {
+    var sql = "SELECT * FROM product WHERE 1=1";
+    if (q.maxPrice < 999999) sql += "\n  AND price <= " + q.maxPrice;
+    if (q.category) sql += "\n  AND (category = '" + q.category + "' OR name LIKE '%" + q.category + "%')";
+    if (q.keywords.length) {
+      sql += "\n  AND (" + q.keywords.map(function (k) {
+        return "(name LIKE '%" + k + "%' OR description LIKE '%" + k + "%' OR search_tags LIKE '%" + k + "%')";
+      }).join("\n    AND ") + ")";
+    }
+    return sql + "\nORDER BY prodID DESC";
+  }
+
+  function runSearch(q) {
+    return PRODUCTS.filter(function (p) {
+      var name = p.name.toLowerCase();
+      if (q.maxPrice < 999999 && p.price > q.maxPrice) return false;
+      if (q.category && !(p.category === q.category || name.indexOf(q.category.toLowerCase()) !== -1)) return false;
+      return q.keywords.every(function (k) { return name.indexOf(k) !== -1 || p.words.indexOf(k) !== -1; });
+    });
+  }
+
+  var input = document.getElementById("search-input");
+  var resultsEl = document.getElementById("results");
+  function money(n) { return "RM" + (n % 1 === 0 ? n.toFixed(0) : n.toFixed(2)); }
+  function highlightSql(sql) {
+    var pre = document.getElementById("r-sql");
+    pre.textContent = "";
+    sql.split(/(\b(?:SELECT|FROM|WHERE|AND|OR|LIKE|ORDER BY|DESC)\b)/).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2 === 1) { var s = document.createElement("span"); s.className = "kw"; s.textContent = part; pre.appendChild(s); }
+      else pre.appendChild(document.createTextNode(part));
+    });
+  }
+  var liveRun = document.getElementById("live-run");
+  function render() {
+    liveRun.href = "https://a4s.site.je/ai_recommender.php?ai_query=" + encodeURIComponent(input.value.trim());
+    var q = parseQuery(input.value);
+    document.getElementById("r-price").textContent = q.maxPrice < 999999 ? money(q.maxPrice) + " or less" : "None";
+    document.getElementById("r-cat").textContent = q.category || "Any";
+    document.getElementById("r-kw").textContent = q.keywords.length ? q.keywords.map(function (k) { return '"' + k + '"'; }).join(", ") : "None";
+    highlightSql(buildSql(q));
+    var found = runSearch(q);
+    document.getElementById("r-count").textContent = found.length === 1 ? "1 shoe found" : found.length + " shoes found";
+    resultsEl.textContent = "";
+    if (!found.length) {
+      var li = document.createElement("li");
+      li.className = "empty";
+      li.style.gridColumn = "1 / -1";
+      li.textContent = "No shoes match every word. Try a higher price or fewer words.";
+      resultsEl.appendChild(li);
+      return;
+    }
+    found.forEach(function (p) {
+      var li = document.createElement("li"); li.className = "shoe";
+      var img = document.createElement("img"); img.src = p.img; img.alt = p.name; img.width = 360; img.height = 360;
+      var d = document.createElement("div");
+      var b = document.createElement("b"); b.textContent = p.name;
+      var s = document.createElement("small");
+      var c = document.createElement("span"); c.textContent = p.category;
+      var pr = document.createElement("strong"); pr.textContent = money(p.price);
+      s.appendChild(c); s.appendChild(pr); d.appendChild(b); d.appendChild(s);
+      li.appendChild(img); li.appendChild(d);
+      resultsEl.appendChild(li);
+    });
+  }
+  document.getElementById("search-form").addEventListener("submit", function (e) { e.preventDefault(); render(); });
+  input.addEventListener("input", render);
+  document.querySelectorAll(".try-chips button").forEach(function (b) {
+    b.addEventListener("click", function () { input.value = b.textContent; render(); });
+  });
+  render();
+
+  /* ---- Terminal ---- */
+  var out = document.getElementById("term-out");
+  var tInput = document.getElementById("term-input");
+  var history = [], hIndex = 0;
+  var LINKS = {
+    live: "https://dvnialzi.github.io/Final_Year/",
+    amitabha: "https://github.com/dvnialzi/Final_Year",
+    a4s: "https://github.com/dvnialzi/A4s",
+    github: "https://github.com/dvnialzi",
+    linkedin: "https://www.linkedin.com/in/nur-izsdaniel-haqimi-bin-izeedin-ab2014419/",
+    instagram: "https://www.instagram.com/dvnialzi"
+  };
+  // Each line is a list of parts: plain strings, {a: url, t: text} links, or {dim: text}
+  function print(lines, cls) {
+    lines.forEach(function (parts) {
+      var p = document.createElement("p");
+      if (cls) p.className = cls;
+      [].concat(parts).forEach(function (part) {
+        if (typeof part === "string") p.appendChild(document.createTextNode(part));
+        else if (part.a) { var a = document.createElement("a"); a.href = part.a; a.textContent = part.t || part.a; p.appendChild(a); }
+        else if (part.dim) { var s = document.createElement("span"); s.className = "dim"; s.textContent = part.dim; p.appendChild(s); }
+        else if (part.prompt) { var pr = document.createElement("span"); pr.className = "prompt"; pr.textContent = part.prompt; p.appendChild(pr); }
+      });
+      out.appendChild(p);
+    });
+    out.scrollTop = out.scrollHeight;
+  }
+  var COMMANDS = {
+    help: function () {
+      return [
+        ["Commands you can run:"],
+        [{ dim: "  whoami      " }, "who I am"],
+        [{ dim: "  about       " }, "a short intro"],
+        [{ dim: "  projects    " }, "what I've built, with links"],
+        [{ dim: "  skills      " }, "programming languages and tools"],
+        [{ dim: "  design      " }, "posters and posts I worked on"],
+        [{ dim: "  languages   " }, "languages I speak"],
+        [{ dim: "  experience  " }, "roles so far"],
+        [{ dim: "  education   " }, "where I study"],
+        [{ dim: "  now         " }, "what I'm doing these days"],
+        [{ dim: "  contact     " }, "how to reach me"],
+        [{ dim: "  time        " }, "the time in Johor Bahru"],
+        [{ dim: "  theme       " }, "switch light and dark mode"],
+        [{ dim: "  clear       " }, "clear the screen"]
+      ];
+    },
+    whoami: function () {
+      return [["Nur Izsdaniel Haqimi bin Izeedin, or Dvniel."], ["Computer Science student at UiTM, Digital Solution Intern at Gamut Pro."], ["Speaks Malay and English."]];
+    },
+    about: function () {
+      return [["I build websites and the dashboards that run them."], ["Diploma in Computer Science at UiTM Segamat, graduating February 2027."], ["Next I want to go further in software development and AI."]];
+    },
+    projects: function () {
+      return [
+        ["1. Amitabha Foundation Children Home website (2026)"],
+        [{ dim: "   Bilingual site + Supabase staff dashboard. " }, { a: LINKS.live, t: "live site" }, " ", { a: LINKS.amitabha, t: "code" }],
+        ["2. A4S Footwear online store (2025, group project)"],
+        [{ dim: "   PHP + MySQL store. I built the admin dashboard. " }, { a: "https://a4s.site.je/", t: "live site" }, " ", { a: "#try", t: "try the search" }, " ", { a: LINKS.a4s, t: "code" }]
+      ];
+    },
+    skills: function () {
+      return [["Languages  PHP, Java, C++, SQL, HTML, CSS, JavaScript"], ["Tools      MySQL, phpMyAdmin, Supabase, Linux, Git, XAMPP"], ["Also       web development, databases, technical support, cabling, graphic design"], ["Speaks     Malay, English"]];
+    },
+    experience: function () {
+      return [["Sep 2026 – now       Digital Solution Intern, Gamut Pro"], ["Mar 2025 – Sep 2026  Multimedia and Publicity Exco, then Vice Secretary, JPKA UiTM"], ["Jan 2021 – Dec 2023  Student Leader Board, SMK Sultan Ismail"]];
+    },
+    education: function () {
+      return [["Sep 2024 – Feb 2027  Diploma in Computer Science, UiTM Segamat (CGPA 3.10)"], ["Jan 2019 – Dec 2023  SPM, SMK Sultan Ismail (6A 3B)"]];
+    },
+    now: function () {
+      return [["Interning at Gamut Pro in Johor Bahru."], ["Finishing my diploma at UiTM."], ["Learning more about software development and AI."]];
+    },
+    contact: function () {
+      return [
+        ["email      ", { a: "mailto:hizsdaniel@gmail.com", t: "hizsdaniel@gmail.com" }],
+        ["linkedin   ", { a: LINKS.linkedin, t: "Nur Izsdaniel Haqimi" }],
+        ["github     ", { a: LINKS.github, t: "@dvnialzi" }],
+        ["instagram  ", { a: LINKS.instagram, t: "@dvnialzi" }]
+      ];
+    },
+    time: function () {
+      var t = jbNow();
+      return [["It's " + t.time + " on " + t.day + " in Johor Bahru (GMT+8), " + t.rel + "."]];
+    },
+    languages: function () { return [["Malay and English."]]; },
+    design: function () {
+      return [
+        ["As Multimedia and Publicity Exco for JPKA, UiTM Segamat:"],
+        [{ dim: "  MASKKA welcome night           " }, "23,714 views"],
+        [{ dim: "  Cinta atau Pointer             " }, "5,770 views"],
+        [{ dim: "  Forum Agama & Kerjaya          " }, "4,812 views"],
+        [{ dim: "  Fun Run Zero Limit x AADK      " }, "15,019 views"],
+        [{ dim: "  Rumah Terbuka KKA              " }, "14,504 views"],
+        [{ dim: "  Rumah Terbuka KKA: Pelaporan   " }, "9,968 views"],
+        [{ dim: "  Biro Multimedia dan Publisiti  " }, "8,201 views"],
+        [{ a: "#design", t: "see them above" }]
+      ];
+    },
+    theme: function () { return [["Switched to " + switchTheme() + " mode."]]; },
+    ls: function () { return [["about.txt  projects/  skills.txt  contact.txt"]]; },
+    github: function () { return [[{ a: LINKS.github, t: "github.com/dvnialzi" }]]; },
+    "sudo hire-me": function () {
+      return [["[sudo] password for recruiter: ********"], ["Access granted. The next step is an email to ", { a: "mailto:hizsdaniel@gmail.com", t: "hizsdaniel@gmail.com" }, "."]];
+    }
+  };
+  COMMANDS.date = COMMANDS.time;
+  COMMANDS.hello = COMMANDS.hi = function () { return [["Hi! Type help to see what I can tell you."]]; };
+  COMMANDS.sudo = function () { return [["Try: sudo hire-me"]]; };
+
+  function run(cmd) {
+    var c = cmd.trim().replace(/\s+/g, " ");
+    print([[{ prompt: "dvniel@jb:~$ " }, c]], "cmd");
+    if (!c) return;
+    history.push(c); hIndex = history.length;
+    var key = c.toLowerCase();
+    if (key === "clear" || key === "cls") { out.textContent = ""; return; }
+    var fn = COMMANDS[key] || (key === "cat about.txt" ? COMMANDS.about : key === "cat contact.txt" ? COMMANDS.contact : key === "cat skills.txt" ? COMMANDS.skills : key === "ls projects" || key === "cd projects" ? COMMANDS.projects : null);
+    print(fn ? fn() : [["Command not found: " + c + ". Type help to see what works."]]);
+  }
+
+  print([[{ dim: "Welcome to Dvniel's terminal. Type help to see what it knows." }]]);
+  run("whoami");
+
+  document.getElementById("term-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    run(tInput.value);
+    tInput.value = "";
+  });
+  tInput.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowUp" && history.length) { e.preventDefault(); hIndex = Math.max(0, hIndex - 1); tInput.value = history[hIndex]; }
+    else if (e.key === "ArrowDown" && history.length) { e.preventDefault(); hIndex = Math.min(history.length, hIndex + 1); tInput.value = history[hIndex] || ""; }
+    else if (e.key === "Tab" && tInput.value) {
+      var match = Object.keys(COMMANDS).concat(["clear"]).filter(function (k) { return k.indexOf(tInput.value.toLowerCase()) === 0; });
+      if (match.length === 1) { e.preventDefault(); tInput.value = match[0]; }
+    }
+  });
+  document.getElementById("term-out").addEventListener("click", function (e) {
+    if (!e.target.closest("a") && !window.getSelection().toString()) tInput.focus({ preventScroll: true });
+  });
+  document.querySelectorAll(".term-chips button").forEach(function (b) {
+    b.addEventListener("click", function () { run(b.textContent); });
+  });
+
+  /* ---- Design lightbox ---- */
+  var lb = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lb-img");
+  var lbTitle = document.getElementById("lb-title");
+  var lastZoom = null;
+  document.querySelectorAll(".zoom").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var img = btn.querySelector("img");
+      lbImg.src = btn.dataset.full;
+      lbImg.alt = img.alt;
+      lbTitle.textContent = btn.dataset.title;
+      lastZoom = btn;
+      if (lb.showModal) { try { lb.showModal(); } catch (e) { lb.setAttribute("open", ""); } }
+      else lb.setAttribute("open", "");
+    });
+  });
+  function closeLb() { if (lb.close) lb.close(); else lb.removeAttribute("open"); }
+  document.getElementById("lb-close").addEventListener("click", closeLb);
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+  lb.addEventListener("close", function () { if (lastZoom) lastZoom.focus({ preventScroll: true }); });
+
+  /* ---- Copy email ---- */
+  var copyBtn = document.getElementById("copy-email");
+  var msg = document.getElementById("copy-msg");
+  copyBtn.addEventListener("click", function () {
+    var email = document.getElementById("email-text").textContent.trim();
+    function fail() { msg.textContent = "Copy didn't work here. Select the address above to copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(function () { msg.textContent = "Email copied"; }, fail);
+    } else { fail(); }
+  });
+})();
+</script>
+</body>
+</html>
